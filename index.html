@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrderLive Maroc - أوردر لايف</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>body { font-family: 'Cairo', sans-serif; }</style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+    <nav class="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="bg-rose-600 text-white font-extrabold px-3 py-1 rounded-lg text-lg">OrderLive</span>
+                <span class="text-xs bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full font-bold animate-pulse">● بث مباشر</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="window.toggleAuthOrDashboard()" id="navMerchantBtn" class="bg-gray-900 text-white text-sm px-3 py-1.5 rounded-lg font-semibold">فضاء التجار ⚙️</button>
+                <button onclick="window.toggleLang()" id="langBtn" class="border border-gray-300 text-sm px-3 py-1.5 rounded-lg font-bold">FR</button>
+            </div>
+        </div>
+    </nav>
+
+    <main id="storefrontView" class="max-w-5xl mx-auto px-4 py-6 flex-1 w-full">
+        <div class="bg-gradient-to-l from-rose-600 to-orange-500 text-white rounded-2xl p-6 mb-6 shadow-md">
+            <h1 id="storeTitleDisplay" class="text-2xl font-extrabold mb-1">متجر البث المباشر</h1>
+            <p class="text-rose-100 text-sm">اختر المنتج المعروض في اللايف واطلبه في 5 ثوانٍ — الدفع عند الاستلام 🚚</p>
+        </div>
+        <h2 class="text-lg font-bold mb-4 text-gray-700">المنتجات المعروضة حالياً:</h2>
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+            <p class="text-gray-400 text-sm col-span-full text-center py-8">جاري تحميل المنتجات...</p>
+        </div>
+    </main>
+
+    <section id="authView" class="max-w-md mx-auto px-4 py-10 hidden flex-1 w-full">
+        <div class="bg-white p-6 rounded-2xl shadow-md border">
+            <h2 class="text-xl font-extrabold text-center mb-2">فضاء التجار 🏪</h2>
+            <p class="text-xs text-gray-500 text-center mb-5">أدخل معرف متجرك وكلمة المرور للدخول أو لإنشاء متجر جديد فوراً</p>
+            <form onsubmit="window.handleMerchantAuth(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold mb-1">معرّف المتجر بالإنجليزية (بدون مسافات، مثال: ahmedshop)</label>
+                    <input type="text" id="authStoreId" required pattern="[a-zA-Z0-9_]+" placeholder="ahmedshop" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">اسم المتجر (يظهر للزبائن)</label>
+                    <input type="text" id="authStoreName" required placeholder="متجر الأناقة" class="w-full border rounded-lg px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">كلمة المرور</label>
+                    <input type="password" id="authPassword" required placeholder="••••••" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                </div>
+                <label class="flex items-start gap-2 text-xs text-gray-600 cursor-pointer pt-1">
+                    <input type="checkbox" required class="mt-1 accent-rose-600">
+                    <span>أوافق على <strong>السياسة القانونية للمنصة</strong>، وأتعهد بعدم بيع أي سلع محظورة أو إرسال طلبات وهمية.</span>
+                </label>
+                <button type="submit" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl">دخول / إنشاء المتجر 🚀</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="merchantView" class="max-w-5xl mx-auto px-4 py-6 hidden flex-1 w-full">
+        <div class="bg-gradient-to-l from-gray-900 to-gray-800 text-white rounded-xl p-4 mb-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-2">
+                <span id="planBadge" class="bg-gray-600 text-xs font-extrabold px-2.5 py-1 rounded-full">الباقة المجانية (حد 3 منتجات)</span>
+                <span class="text-xs text-gray-300">استمتع بميزات البرو والذكاء الاصطناعي بدون حدود</span>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="window.openProModal()" id="upgradeBtn" class="bg-amber-400 text-gray-900 text-xs font-extrabold px-3 py-2 rounded-lg hover:bg-amber-300">الترقية إلى Pro 👑 (99 DH)</button>
+                <button onclick="window.openAdminUnlock()" class="bg-gray-700 text-gray-300 text-xs px-2.5 py-2 rounded-lg" title="تفعيل كود Pro / الإدارة">🔑</button>
+            </div>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <p class="text-xs text-amber-800 font-bold">رابط متجرك الخاص (ضعه في البث المباشر للزبائن):</p>
+                <p id="merchantShareLink" class="text-sm font-mono text-rose-700 font-bold break-all" dir="ltr"></p>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="window.copyStoreLink()" class="bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-lg">نسخ الرابط 📋</button>
+                <button onclick="window.logoutMerchant()" class="bg-gray-200 text-gray-800 text-xs font-bold px-3 py-2 rounded-lg">خروج 🚪</button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border">
+                <h2 class="text-lg font-extrabold mb-4 border-b pb-2">إضافة منتج جديد ➕</h2>
+                <form onsubmit="window.addProduct(event)" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="prodCode" required placeholder="رقم البياسة (#1)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <input type="number" id="prodStock" required min="1" value="10" placeholder="الكمية (Stock)" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
+                    <input type="text" id="prodName" required placeholder="اسم المنتج" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <input type="number" id="prodPrice" required placeholder="الثمن بالدرهم" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <div class="bg-purple-50 border border-purple-200 rounded-lg p-2.5">
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-purple-800">مساعد الذكاء الاصطناعي (Pro 👑)</span>
+                            <button type="button" onclick="window.generateAIPromo()" class="bg-purple-600 text-white text-xs font-bold px-2 py-1 rounded">اكتب وصف اللايف ✨</button>
+                        </div>
+                        <textarea id="prodDesc" rows="2" placeholder="وصف تسويقي جذاب لنسخه في اللايف..." class="w-full border rounded px-2 py-1 text-xs bg-white"></textarea>
+                        <button type="button" onclick="window.copyPromoText()" class="text-xs text-purple-700 font-bold underline mt-1">نسخ النص لتعليقات اللايف 📋</button>
+                    </div>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-3 text-center bg-gray-50">
+                        <label class="block text-xs font-bold text-gray-700 mb-1">📸 اختر صور المنتج (حتى 3 صور في Pro):</label>
+                        <input type="file" id="prodFiles" accept="image/*" multiple class="w-full text-xs text-gray-600">
+                    </div>
+                    <input type="text" id="merchantPhone" required placeholder="واتساب التاجر (2126XXXXXXXX)" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                    <button type="submit" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-lg text-sm">نشر المنتج ☁️</button>
+                </form>
+            </div>
+            <div class="md:col-span-2 bg-white p-5 rounded-2xl shadow-sm border overflow-x-auto">
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <h2 class="text-lg font-extrabold">طلباتي (<span id="ordersCount">0</span>) 📦</h2>
+                    <button onclick="window.exportToCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">تحميل Excel 📥</button>
+                </div>
+                <table class="w-full text-sm text-right">
+                    <thead><tr class="bg-gray-100 border-b"><th class="p-2">المنتج</th><th class="p-2">الزبون</th><th class="p-2">الهاتف</th><th class="p-2">المدينة</th><th class="p-2">الثمن</th></tr></thead>
+                    <tbody id="ordersTableBody" class="divide-y"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <div id="proModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="window.closeProModal()" class="absolute top-4 left-4 text-gray-400 text-xl font-bold">✕</button>
+            <div class="text-center mb-4">
+                <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full">عضوية التجار المحترفين 👑</span>
+                <h3 class="text-2xl font-extrabold mt-2">OrderLive Pro — 99 DH / شهر</h3>
+            </div>
+            <ul class="text-xs space-y-2 mb-4 bg-gray-50 p-3 rounded-xl border">
+                <li>✅ نشر <strong>عدد غير محدود</strong> من المنتجات</li>
+                <li>✅ رفع <strong>حتى 3 صور</strong> لكل منتج</li>
+                <li>✅ ميزة <strong>تثبيت المنتج المعروض في اللايف 🔴</strong></li>
+                <li>✅ تفعيل <strong>الذكاء الاصطناعي ✨</strong> لكتابة إعلانات اللايف</li>
+            </ul>
+            <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-center mb-4">
+                <p class="text-xs text-gray-700 font-bold mb-1">للتفعيل الفوري، حوّل 99 درهم إلى الحساب البنكي (RIB):</p>
+                <p id="adminRibText" class="font-mono text-sm font-extrabold text-gray-900 select-all" dir="ltr">007 780 0000000000000000 00</p>
+                <p class="text-xs text-gray-600 mt-1">اسم المستفيد: <strong>OrderLive Maroc</strong></p>
+                <button onclick="window.copyRib()" class="mt-2 bg-gray-900 text-white text-xs font-bold px-3 py-1 rounded-lg">نسخ رقم الـ RIB 📋</button>
+            </div>
+            <button onclick="window.sendPaymentProof()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl text-sm">أرسل وصل التحويل على واتساب للتفعيل ✅</button>
+        </div>
+    </div>
+
+    <div id="orderModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="window.closeModal()" class="absolute top-4 left-4 text-gray-400 text-xl font-bold">✕</button>
+            <div class="mb-4">
+                <span class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-1 rounded" id="modalProdCode">#1</span>
+                <h3 class="text-xl font-extrabold mt-1" id="modalProdName">اسم المنتج</h3>
+                <p class="text-rose-600 font-bold text-lg" id="modalProdPrice">199 DH</p>
+            </div>
+            <form onsubmit="window.submitOrder(event)" class="space-y-3">
+                <input type="text" id="custName" required placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2">
+                <input type="tel" id="custPhone" required placeholder="رقم الهاتف (06XXXXXXXX)" class="w-full border rounded-lg px-3 py-2" dir="ltr">
+                <select id="custCity" required class="w-full border rounded-lg px-3 py-2 bg-white">
+                    <option value="الدار البيضاء">الدار البيضاء (Casablanca)</option>
+                    <option value="الرباط">الرباط (Rabat)</option>
+                    <option value="مكناس">مكناس (Meknès)</option>
+                    <option value="فاس">فاس (Fès)</option>
+                    <option value="طنجة">طنجة (Tanger)</option>
+                    <option value="مراكش">مراكش (Marrakech)</option>
+                    <option value="أكادير">أكادير (Agadir)</option>
+                </select>
+                <input type="text" id="custNote" placeholder="المقاس أو اللون (اختياري)" class="w-full border rounded-lg px-3 py-2">
+                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl">تأكيد الطلب عبر واتساب ✅</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="max-w-5xl mx-auto px-4 py-8 mt-6 border-t border-gray-200 w-full">
+        <h3 class="text-lg font-extrabold text-center text-gray-800 mb-6">تجارب وآراء التجار المغاربة في OrderLive ⭐</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-right">
+            <div class="bg-white p-4 rounded-xl shadow-sm border">
+                <p class="text-xs text-gray-600 mb-2">"من نهار بديت كنحط رابط OrderLive في لايف التيك توك، ما بقيتش كنضيع الوقت في قراية التعليقات، الطلبات كيوصلوني ناضيين للواتساب."</p>
+                <p class="text-xs font-extrabold text-rose-600">سارة م. — متجر ملابس بالدار البيضاء ⭐⭐⭐⭐⭐</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border">
+                <p class="text-xs text-gray-600 mb-2">"ميزة عداد الكمية وتثبيت المنتج المعروض فالبث المباشر خلات الزبناء يزربو يطلبو قبل ما تسالي السلعة."</p>
+                <p class="text-xs font-extrabold text-rose-600">يوسف ب. — إلكترونيات وساعات بمراكش ⭐⭐⭐⭐⭐</p>
+            </div>
+            <div class="bg-white p-4 rounded-xl shadow-sm border">
+                <p class="text-xs text-gray-600 mb-2">"سهل بزاف في الاستخدام من الهاتف، وتحميل الطلبات في ملف Excel سهل عليا الخدمة مع شركة التوصيل."</p>
+                <p class="text-xs font-extrabold text-rose-600">كريمة ع. — مستحضرات تجميل بطنجة ⭐⭐⭐⭐⭐</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-900 text-gray-300 mt-8 py-8 text-xs w-full">
+        <div class="max-w-5xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <span class="bg-rose-600 text-white font-extrabold px-2.5 py-1 rounded text-sm">OrderLive Maroc</span>
+                <p class="mt-3 text-gray-400 leading-relaxed">منصة مغربية ذكية لتسهيل البيع المباشر (Live Commerce) وربط التجار بالزبائن بسرعة وأمان عبر الدفع عند الاستلام.</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-white mb-2">السياسة القانونية وحماية المستهلك ⚖️</h4>
+                <ul class="space-y-1.5 text-gray-400">
+                    <li>• المنصة وسيط تقني لتنظيم الطلبات؛ كل تاجر مسؤول قانونياً عن جودة منتجاته والتوصيل.</li>
+                    <li>• يُمنع منعاً باتاً إرسال طلبات وهمية أو انتحال الهوية، ويحتفظ النظام بحق حظر الحسابات المخالفة.</li>
+                    <li>• بيانات الزبائن تُستخدم حصرياً لتأكيد وتوصيل الطلب ولا تُباع لأي طرف ثالث.</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-white mb-2">الدعم الفني والشكايات (Support) 🛠️</h4>
+                <p class="text-amber-400 font-mono text-xs mb-2" dir="ltr">📧 orderlive.maroc@gmail.com</p>
+                <p class="text-gray-400 mb-3">لأي استفسار، شكاية، أو تفعيل باقة Pro تواصل معنا مباشرة:</p>
+                <button onclick="window.contactSupport()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg">واتساب الدعم الفني 💬</button>
+            </div>
+        </div>
+        <div class="text-center text-gray-500 mt-6 pt-4 border-t border-gray-800">
+            © 2026 OrderLive Maroc — جميع الحقوق محفوظة.
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getDatabase, ref, push, onValue, get, set, remove, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+        const ADMIN_WHATSAPP = "212600000000";
+        const MASTER_ADMIN_CODE = "PRO2026";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEsWfGkcibFl4kRoJh7unknPjkJV8xLak",
+            authDomain: "orderlive-633a1.firebaseapp.com",
+            databaseURL: "https://orderlive-633a1-default-rtdb.firebaseio.com",
+            projectId: "orderlive-633a1",
+            storageBucket: "orderlive-633a1.firebasestorage.app",
+            messagingSenderId: "116406692624",
+            appId: "1:116406692624:web:2478f76c8cc50ddaba5395"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        let activeStoreId = urlParams.get('store') || localStorage.getItem('orderlive_store_id') || 'demo';
+        let loggedInMerchant = localStorage.getItem('orderlive_store_id');
+        let isProStore = false;
+        let currentLang = 'ar', selectedProduct = null, products = new Array(), orders = new Array();
+
+        if (urlParams.get('store')) document.getElementById('navMerchantBtn').classList.add('hidden');
+
+        window.switchImg = (pid, imgUrl) => {
+            const el = document.getElementById('mainImg_' + pid);
+            if (el) el.src = imgUrl;
+        };
+
+        window.togglePinProduct = async (pid, currentPin) => {
+            if (!isProStore) return window.openProModal();
+            for (const p of products) {
+                if (p.pinned) await update(ref(db, 'stores/' + loggedInMerchant + '/products/' + p.id), { pinned: false });
+            }
+            if (!currentPin) await update(ref(db, 'stores/' + loggedInMerchant + '/products/' + pid), { pinned: true });
+        };
+
+        function loadStoreData(storeId) {
+            onValue(ref(db, 'stores/' + storeId + '/info'), (snap) => {
+                if (snap.exists()) {
+                    const info = snap.val();
+                    document.getElementById('storeTitleDisplay').innerText = info.storeName + ' - بث مباشر';
+                    isProStore = (info.plan === 'pro');
+                    const badge = document.getElementById('planBadge');
+                    const upgBtn = document.getElementById('upgradeBtn');
+                    if (isProStore) {
+                        badge.innerText = 'عضوية Pro مفعلة 👑';
+                        badge.className = 'bg-amber-400 text-gray-900 text-xs font-extrabold px-2.5 py-1 rounded-full';
+                        if (upgBtn) upgBtn.classList.add('hidden');
+                    } else {
+                        badge.innerText = 'الباقة المجانية (حد 3 منتجات)';
+                      badge.className = 'bg-gray-600 text-xs font-extrabold px-2.5 py-1 rounded-full';
+                        if (upgBtn) upgBtn.classList.remove('hidden');
+                    }
+                }
+            });
+
+            onValue(ref(db, 'stores/' + storeId + '/products'), (s) => {
+                const d = s.val();
+                let list = d ? Object.keys(d).map(k => ({ id: k, ...d[k] })).reverse() : new Array();
+                list.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+                products = list;
+
+                const grid = document.getElementById('productsGrid');
+                if (!products.length) {
+                    grid.innerHTML = '<p class="col-span-full text-center py-8 text-gray-500">لا توجد منتجات معروضة حالياً في هذا المتجر.</p>';
+                    return;
+                }
+
+                grid.innerHTML = products.map(p => {
+                    const imgs = (p.images && p.images.length) ? p.images : new Array(p.img || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500');
+                    const stock = (p.stock !== undefined) ? Number(p.stock) : 10;
+                    const isOut = stock <= 0;
+                    const isOwner = (loggedInMerchant === storeId && !urlParams.get('store'));
+
+                    const thumbs = imgs.length > 1 ? '<div class="flex gap-1.5 px-4 pt-2">' + imgs.map((u) =>
+                        '<img src="' + u + '" onclick="window.switchImg(\'' + p.id + '\', \'' + u + '\')" class="w-10 h-10 object-cover rounded border cursor-pointer hover:border-rose-600">'
+                    ).join('') + '</div>' : '';
+
+                    const ownerBar = isOwner ? '<div class="flex justify-between items-center mt-2 pt-2 border-t">' +
+                        '<button onclick="window.togglePinProduct(\'' + p.id + '\', ' + (p.pinned ? 'true' : 'false') + ')" class="text-xs font-bold ' + (p.pinned ? 'text-amber-600' : 'text-gray-600') + '">' + (p.pinned ? 'إلغاء التثبيت 📌' : 'تثبيت في اللايف 🔴') + '</button>' +
+                        '<button onclick="window.deleteProduct(\'' + p.id + '\')" class="text-xs text-red-600 font-bold">حذف 🗑️</button>' +
+                        '</div>' : '';
+
+                    const pinBadge = p.pinned ? '<div class="bg-rose-600 text-white text-xs font-extrabold text-center py-1">🔴 معروض الآن في البث المباشر</div>' : '';
+                    const stockBadge = isOut
+                        ? '<span class="text-xs font-bold bg-gray-200 text-gray-600 px-2 py-0.5 rounded">نفدت الكمية ❌</span>'
+                        : '<span class="text-xs font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">باقي ' + stock + ' قطع 🔥</span>';
+
+                    const descHtml = p.desc ? '<p class="text-xs text-gray-500 mt-1">' + p.desc + '</p>' : '';
+                    const orderBtn = isOut
+                        ? '<button disabled class="mt-3 w-full bg-gray-300 text-gray-500 font-bold py-2 rounded-xl cursor-not-allowed">نفدت الكمية</button>'
+                        : '<button onclick="window.openOrderModal(\'' + p.id + '\')" class="mt-3 w-full bg-rose-600 text-white font-bold py-2 rounded-xl">اطلب الآن ⚡</button>';
+
+                    return '<div class="bg-white rounded-2xl shadow-sm border ' + (p.pinned ? 'border-rose-500 ring-2 ring-rose-200' : '') + ' overflow-hidden flex flex-col">' +
+                        pinBadge +
+                        '<img id="mainImg_' + p.id + '" src="' + imgs.at(0) + '" class="w-full h-48 object-cover">' +
+                        thumbs +
+                        '<div class="p-4 flex-1 flex flex-col justify-between"><div>' +
+                        '<div class="flex justify-between items-center"><span class="text-xs font-bold bg-gray-900 text-white px-2 py-0.5 rounded">' + p.code + '</span>' + stockBadge + '</div>' +
+                        '<h3 class="font-bold mt-1">' + p.name + '</h3>' + descHtml +
+                        '<p class="text-rose-600 font-extrabold text-lg">' + p.price + ' DH</p></div>' +
+                        orderBtn + ownerBar +
+                        '</div></div>';
+                }).join('');
+            });
+
+            onValue(ref(db, 'stores/' + storeId + '/orders'), (s) => {
+                const d = s.val();
+                orders = d ? Object.keys(d).map(k => ({ id: k, ...d[k] })).reverse() : new Array();
+                document.getElementById('ordersCount').innerText = orders.length;
+                document.getElementById('ordersTableBody').innerHTML = orders.map(o =>
+                    '<tr><td class="p-2 font-semibold">' + o.product + '</td><td class="p-2">' + o.name + '</td><td class="p-2" dir="ltr">' + o.phone + '</td><td class="p-2">' + o.city + '</td><td class="p-2 font-bold text-rose-600">' + o.price + ' DH</td></tr>'
+                ).join('');
+            });
+        }
+
+        loadStoreData(activeStoreId);
+
+        window.openProModal = () => document.getElementById('proModal').classList.replace('hidden', 'flex');
+        window.closeProModal = () => document.getElementById('proModal').classList.replace('flex', 'hidden');
+        window.copyRib = () => {
+            navigator.clipboard.writeText(document.getElementById('adminRibText').innerText);
+            alert('تم نسخ رقم الحساب البنكي (RIB)! أرسل الوصل على واتساب للتفعيل.');
+        };
+        window.sendPaymentProof = () => {
+            const msg = encodeURIComponent('السلام عليكم، أريد تفعيل باقة OrderLive Pro لمتجري: ' + loggedInMerchant + '\nسأرسل لكم وصل التحويل الآن.');
+            window.open('https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg, '_blank');
+        };
+        window.contactSupport = () => {
+            const msg = encodeURIComponent('السلام عليكم فريق الدعم الفني لـ OrderLive، لدي استفسار بخصوص المنصة:');
+            window.open('https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg, '_blank');
+        };
+        window.openAdminUnlock = async () => {
+            const code = prompt('أدخل كود التفعيل (Pro) أو الرمز السري للإدارة:');
+            if (!code) return;
+            if (code === MASTER_ADMIN_CODE) {
+                await update(ref(db, 'stores/' + loggedInMerchant + '/info'), { plan: 'pro' });
+                alert('تم تفعيل عضوية Pro 👑 بنجاح لهذا المتجر!');
+                const allSnap = await get(ref(db, 'stores'));
+                if (allSnap.exists()) {
+                    const stores = allSnap.val();
+                    const listTxt = Object.keys(stores).map(k => '- ' + k + ' (' + (stores[k].info?.storeName || '') + ') [' + (stores[k].info?.plan || 'free') + ']').join('\n');
+                    const target = prompt('لوحة المدير العام — المتاجر المسجلة:\n' + listTxt + '\n\nاكتب معرّف أي متجر لترقيته، أو ban:معرف_المتجر لحذفه (أو اضغط إلغاء):');
+                    if (target && target.startsWith('ban:')) {
+                        const banId = target.replace('ban:', '').trim();
+                        await remove(ref(db, 'stores/' + banId));
+                        alert('تم حظر وحذف المتجر: ' + banId);
+                    } else if (target && stores[target.trim()]) {
+                        await update(ref(db, 'stores/' + target.trim() + '/info'), { plan: 'pro' });
+                        alert('تم تفعيل Pro للمتجر: ' + target.trim());
+                    }
+                }
+            } else {
+                alert('كود التفعيل غير صحيح!');
+            }
+        };
+
+        window.generateAIPromo = () => {
+            if (!isProStore) return window.openProModal();
+            const name = document.getElementById('prodName').value.trim() || 'هاد المنتج الرائع';
+            const price = document.getElementById('prodPrice').value.trim() || 'ثمن جد مناسب';
+            const code = document.getElementById('prodCode').value.trim() || '#1';
+            const templates = new Array(
+                '🔥 هوتة اللايف! ' + name + ' (' + code + ') بثمن خيالي: ' + price + ' درهم فقط! الكمية جد محدودة، طلب دابا من الرابط الفوق والدفع حتى توصلك الأمانة 🚚✨',
+                '⚡ عرض حصري في اللايف: ' + name + ' جودة عالية غير بـ ' + price + ' DH! كليكي على الرابط، دخل رقم ' + code + ' وعمّر معلوماتك في 5 ثواني 🛍️🔥'
+            );
+            document.getElementById('prodDesc').value = templates.at(Math.floor(Math.random() * templates.length));
+        };
+
+        window.copyPromoText = () => {
+            const txt = document.getElementById('prodDesc').value;
+            if (!txt) return alert('اكتب الوصف أو اضغط على زر الذكاء الاصطناعي أولاً!');
+            navigator.clipboard.writeText(txt);
+            alert('تم نسخ الوصف التسويقي! الصقه الآن في تعليقات البث المباشر.');
+        };
+
+        window.handleMerchantAuth = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('authStoreId').value.trim().toLowerCase();
+            const name = document.getElementById('authStoreName').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            const infoRef = ref(db, 'stores/' + id + '/info');
+            const snap = await get(infoRef);
+            if (snap.exists()) {
+                if (snap.val().password !== pass) return alert('كلمة المرور غير صحيحة لهذا المتجر!');
+            } else {
+                await set(infoRef, { storeName: name, password: pass, plan: 'free' });
+            }
+            localStorage.setItem('orderlive_store_id', id);
+            loggedInMerchant = id;
+            activeStoreId = id;
+            loadStoreData(id);
+            showMerchantDashboard();
+        };
+
+        function showMerchantDashboard() {
+            document.getElementById('storefrontView').classList.add('hidden');
+            document.getElementById('authView').classList.add('hidden');
+            document.getElementById('merchantView').classList.remove('hidden');
+          document.getElementById('navMerchantBtn').innerText = 'واجهة متجري 🛍️';
+            const baseUrl = window.location.origin + window.location.pathname;
+            document.getElementById('merchantShareLink').innerText = baseUrl + '?store=' + loggedInMerchant;
+        }
+
+        window.toggleAuthOrDashboard = () => {
+            const isMerchantVisible = !document.getElementById('merchantView').classList.contains('hidden');
+            const isAuthVisible = !document.getElementById('authView').classList.contains('hidden');
+            if (isMerchantVisible || isAuthVisible) {
+                document.getElementById('merchantView').classList.add('hidden');
+                document.getElementById('authView').classList.add('hidden');
+                document.getElementById('storefrontView').classList.remove('hidden');
+                document.getElementById('navMerchantBtn').innerText = 'فضاء التجار ⚙️';
+            } else if (loggedInMerchant) {
+                showMerchantDashboard();
+            } else {
+                document.getElementById('storefrontView').classList.add('hidden');
+                document.getElementById('authView').classList.remove('hidden');
+                document.getElementById('navMerchantBtn').innerText = 'رجوع للمتجر 🛍️';
+            }
+        };
+
+        window.logoutMerchant = () => { localStorage.removeItem('orderlive_store_id'); loggedInMerchant = null; location.reload(); };
+        window.copyStoreLink = () => { navigator.clipboard.writeText(document.getElementById('merchantShareLink').innerText); alert('تم نسخ رابط متجرك!'); };
+        window.deleteProduct = async (pid) => { if (confirm('هل تريد حذف هذا المنتج؟')) await remove(ref(db, 'stores/' + loggedInMerchant + '/products/' + pid)); };
+
+        window.openOrderModal = (id) => {
+            selectedProduct = products.find(p => p.id === id);
+            document.getElementById('modalProdCode').innerText = selectedProduct.code;
+            document.getElementById('modalProdName').innerText = selectedProduct.name;
+            document.getElementById('modalProdPrice').innerText = selectedProduct.price + ' DH';
+            document.getElementById('orderModal').classList.replace('hidden', 'flex');
+        };
+        window.closeModal = () => document.getElementById('orderModal').classList.replace('flex', 'hidden');
+
+        window.submitOrder = async (e) => {
+            e.preventDefault();
+            const o = {
+                product: selectedProduct.code + ' - ' + selectedProduct.name,
+                price: selectedProduct.price,
+                name: document.getElementById('custName').value,
+                phone: document.getElementById('custPhone').value,
+                city: document.getElementById('custCity').value,
+                note: document.getElementById('custNote').value || '-'
+            };
+            await push(ref(db, 'stores/' + activeStoreId + '/orders'), o);
+            const currentStock = (selectedProduct.stock !== undefined) ? Number(selectedProduct.stock) : 10;
+            if (currentStock > 0) await update(ref(db, 'stores/' + activeStoreId + '/products/' + selectedProduct.id), { stock: currentStock - 1 });
+            window.closeModal();
+            const msg = encodeURIComponent('طلب جديد:\n' + o.product + '\nالاسم: ' + o.name + '\nالهاتف: ' + o.phone + '\nالمدينة: ' + o.city);
+            window.open('https://wa.me/' + selectedProduct.merchantPhone + '?text=' + msg, '_blank');
+            e.target.reset();
+        };
+
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 600;
+                        const scale = Math.min(1, maxW / img.width);
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.addProduct = async (e) => {
+            e.preventDefault();
+            if (!isProStore && products.length >= 3) {
+                alert('لقد وصلت للحد الأقصى في الباقة المجانية (3 منتجات). قم بالترقية إلى باقة Pro!');
+                return window.openProModal();
+            }
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = 'جاري النشر... ⏳';
+            try {
+                const maxImgs = isProStore ? 3 : 1;
+                const files = Array.from(document.getElementById('prodFiles').files).slice(0, maxImgs);
+                const imgs = new Array();
+                for (const f of files) imgs.push(await compressImage(f));
+                await push(ref(db, 'stores/' + loggedInMerchant + '/products'), {
+                    code: document.getElementById('prodCode').value,
+                    name: document.getElementById('prodName').value,
+                    price: Number(document.getElementById('prodPrice').value),
+                    stock: Number(document.getElementById('prodStock').value) || 10,
+                    desc: document.getElementById('prodDesc').value.trim(),
+                    images: imgs,
+                    img: imgs.at(0) || '',
+                    pinned: false,
+                    merchantPhone: document.getElementById('merchantPhone').value
+                });
+                e.target.reset();
+                alert('تم نشر المنتج في متجرك الخاص! ✅');
+            } catch (err) {
+                alert('حدث خطأ أثناء رفع الصور.');
+            }
+            btn.disabled = false;
+            btn.innerText = 'نشر المنتج ☁️';
+        };
+
+        window.exportToCSV = () => {
+            let csv = '\uFEFFNom,Tel,Ville,Produit,Prix\n' + orders.map(o => '"' + o.name + '","' + o.phone + '","' + o.city + '","' + o.product + '","' + o.price + '"').join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+            a.download = 'Commandes_' + loggedInMerchant + '.csv';
+            a.click();
+        };
+
+        window.toggleLang = () => {
+            currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'FR' : 'عربي';
+        };
+    </script>
+</body>
+</html>
