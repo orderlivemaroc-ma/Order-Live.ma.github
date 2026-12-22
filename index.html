@@ -364,27 +364,49 @@
             window.open('https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg, '_blank');
         };
          
-            window.openAdminUnlock = async () => {
-            const code = prompt('خاص بإدارة المنصة فقط — أدخل الرمز السري:');
-            if (code !== MASTER_ADMIN_CODE) return code ? alert('غير مصرح لك بالدخول!') : null;
-            
+           window.openAdminUnlock = () => {
+            document.getElementById('adminLoginBox').classList.remove('hidden');
+            document.getElementById('adminStoresBox').classList.add('hidden');
+            document.getElementById('adminPassInput').value = '';
+            document.getElementById('adminModal').classList.replace('hidden', 'flex');
+        };
+
+        window.verifyAdminPass = async () => {
+            const code = document.getElementById('adminPassInput').value;
+            if (code !== MASTER_ADMIN_CODE) return alert('الرمز السري غير صحيح!');
+            document.getElementById('adminLoginBox').classList.add('hidden');
+            const box = document.getElementById('adminStoresBox');
+            box.classList.remove('hidden');
+            box.innerHTML = '<p class="text-xs text-gray-500">جاري تحميل المتاجر...</p>';
+
             const allSnap = await get(ref(db, 'stores'));
-            if (!allSnap.exists()) return alert('لا توجد متاجر مسجلة بعد.');
+            if (!allSnap.exists()) { box.innerHTML = '<p class="text-xs text-red-500">لا توجد متاجر مسجلة بعد.</p>'; return; }
             const stores = allSnap.val();
-            const listTxt = Object.keys(stores).map(k => '- ' + k + ' (' + (stores[k].info?.storeName || '') + ') [' + (stores[k].info?.plan || 'free') + ']').join('\n');
-            
-            const target = prompt('لوحة المدير العام — المتاجر المسجلة:\n' + listTxt + '\n\nاكتب معرّف المتجر لتفعيل Pro له (أو ban:معرف_المتجر لحذفه):');
-            if (!target) return;
-            if (target.startsWith('ban:')) {
-                const banId = target.replace('ban:', '').trim();
-                await remove(ref(db, 'stores/' + banId));
-                alert('تم حظر وحذف المتجر: ' + banId);
-            } else if (stores[target.trim()]) {
-                await update(ref(db, 'stores/' + target.trim() + '/info'), { plan: 'pro' });
-                alert('تم تفعيل باقة Pro 👑 بنجاح للمتجر: ' + target.trim());
-            } else {
-                alert('معرّف المتجر غير موجود!');
-            }
+            box.innerHTML = Object.keys(stores).map(k => {
+                const info = stores[k].info || {};
+                const isPro = info.plan === 'pro';
+                return '<div class="flex justify-between items-center p-2.5 border rounded-lg bg-gray-50 text-xs">' +
+                    '<div><p class="font-bold">' + (info.storeName || k) + ' <span class="text-gray-400">(' + k + ')</span></p>' +
+                    '<span class="' + (isPro ? 'text-amber-600 font-bold' : 'text-gray-500') + '">' + (isPro ? 'عضوية Pro 👑' : 'باقة مجانية') + '</span></div>' +
+                    '<div class="flex gap-1.5">' +
+                    '<button onclick="window.adminSetPlan(\'' + k + '\', \'' + (isPro ? 'free' : 'pro') + '\')" class="px-2 py-1 rounded font-bold ' + (isPro ? 'bg-gray-200 text-gray-700' : 'bg-amber-400 text-gray-900') + '">' + (isPro ? 'إلغاء Pro' : 'تفعيل Pro 👑') + '</button>' +
+                    '<button onclick="window.adminBanStore(\'' + k + '\')" class="px-2 py-1 rounded bg-red-100 text-red-700 font-bold">حظر 🚫</button>' +
+                    '</div></div>';
+            }).join('');
+        };
+
+        window.adminSetPlan = async (storeId, newPlan) => {
+            await update(ref(db, 'stores/' + storeId + '/info'), { plan: newPlan });
+            alert('تم تحديث باقة المتجر (' + storeId + ') إلى: ' + newPlan);
+            window.verifyAdminPass();
+        };
+
+        window.adminBanStore = async (storeId) => {
+            if (!confirm('هل أنت متأكد من حظر وحذف متجر (' + storeId + ') نهائياً؟')) return;
+            await remove(ref(db, 'stores/' + storeId));
+            alert('تم حذف المتجر بنجاح.');
+            window.verifyAdminPass();
+        };
         };
         window.generateAIPromo = () => {
             if (!isProStore) return window.openProModal();
