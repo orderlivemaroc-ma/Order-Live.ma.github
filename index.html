@@ -67,7 +67,7 @@
             </div>
             <div class="flex gap-2">
                 <button onclick="window.openProModal()" id="upgradeBtn" class="bg-amber-400 text-gray-900 text-xs font-extrabold px-3 py-2 rounded-lg hover:bg-amber-300">الترقية إلى Pro 👑 (99 DH)</button>
-                <button onclick="window.openAdminUnlock()" class="bg-gray-700 text-gray-300 text-xs px-2.5 py-2 rounded-lg" title="تفعيل كود Pro / الإدارة">🔑</button>
+                <button onclick="()" class="bg-gray-700 text-gray-300 text-xs px-2.5 py-2 rounded-lg" title="تفعيل كود Pro / الإدارة">🔑</button>
             </div>
         </div>
 
@@ -135,7 +135,7 @@
             </ul>
             <div class="bg-amber-50 border border-amber-300 rounded-xl p-3 text-center mb-4">
                 <p class="text-xs text-gray-700 font-bold mb-1">للتفعيل الفوري، حوّل 99 درهم إلى الحساب البنكي (RIB):</p>
-                <p id="adminRibText" class="font-mono text-sm font-extrabold text-gray-900 select-all" dir="ltr">007 780 0000000000000000 00</p>
+                <p id="adminRibText" class="font-mono text-sm font-extrabold text-gray-900 select-all" dir="ltr">007 480 0012983000302387 49</p>
                 <p class="text-xs text-gray-600 mt-1">اسم المستفيد: <strong>OrderLive Maroc</strong></p>
                 <button onclick="window.copyRib()" class="mt-2 bg-gray-900 text-white text-xs font-bold px-3 py-1 rounded-lg">نسخ رقم الـ RIB 📋</button>
             </div>
@@ -217,7 +217,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
         import { getDatabase, ref, push, onValue, get, set, remove, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
-        const ADMIN_WHATSAPP = "212600000000";
+        const ADMIN_WHATSAPP = "212708086695";
         const MASTER_ADMIN_CODE = "PRO2026";
 
         const firebaseConfig = {
@@ -350,31 +350,29 @@
             const msg = encodeURIComponent('السلام عليكم فريق الدعم الفني لـ OrderLive، لدي استفسار بخصوص المنصة:');
             window.open('https://wa.me/' + ADMIN_WHATSAPP + '?text=' + msg, '_blank');
         };
-        window.openAdminUnlock = async () => {
-            const code = prompt('أدخل كود التفعيل (Pro) أو الرمز السري للإدارة:');
-            if (!code) return;
-            if (code === MASTER_ADMIN_CODE) {
-                await update(ref(db, 'stores/' + loggedInMerchant + '/info'), { plan: 'pro' });
-                alert('تم تفعيل عضوية Pro 👑 بنجاح لهذا المتجر!');
-                const allSnap = await get(ref(db, 'stores'));
-                if (allSnap.exists()) {
-                    const stores = allSnap.val();
-                    const listTxt = Object.keys(stores).map(k => '- ' + k + ' (' + (stores[k].info?.storeName || '') + ') [' + (stores[k].info?.plan || 'free') + ']').join('\n');
-                    const target = prompt('لوحة المدير العام — المتاجر المسجلة:\n' + listTxt + '\n\nاكتب معرّف أي متجر لترقيته، أو ban:معرف_المتجر لحذفه (أو اضغط إلغاء):');
-                    if (target && target.startsWith('ban:')) {
-                        const banId = target.replace('ban:', '').trim();
-                        await remove(ref(db, 'stores/' + banId));
-                        alert('تم حظر وحذف المتجر: ' + banId);
-                    } else if (target && stores[target.trim()]) {
-                        await update(ref(db, 'stores/' + target.trim() + '/info'), { plan: 'pro' });
-                        alert('تم تفعيل Pro للمتجر: ' + target.trim());
-                    }
-                }
+         
+            window.openAdminUnlock = async () => {
+            const code = prompt('خاص بإدارة المنصة فقط — أدخل الرمز السري:');
+            if (code !== MASTER_ADMIN_CODE) return code ? alert('غير مصرح لك بالدخول!') : null;
+            
+            const allSnap = await get(ref(db, 'stores'));
+            if (!allSnap.exists()) return alert('لا توجد متاجر مسجلة بعد.');
+            const stores = allSnap.val();
+            const listTxt = Object.keys(stores).map(k => '- ' + k + ' (' + (stores[k].info?.storeName || '') + ') [' + (stores[k].info?.plan || 'free') + ']').join('\n');
+            
+            const target = prompt('لوحة المدير العام — المتاجر المسجلة:\n' + listTxt + '\n\nاكتب معرّف المتجر لتفعيل Pro له (أو ban:معرف_المتجر لحذفه):');
+            if (!target) return;
+            if (target.startsWith('ban:')) {
+                const banId = target.replace('ban:', '').trim();
+                await remove(ref(db, 'stores/' + banId));
+                alert('تم حظر وحذف المتجر: ' + banId);
+            } else if (stores[target.trim()]) {
+                await update(ref(db, 'stores/' + target.trim() + '/info'), { plan: 'pro' });
+                alert('تم تفعيل باقة Pro 👑 بنجاح للمتجر: ' + target.trim());
             } else {
-                alert('كود التفعيل غير صحيح!');
+                alert('معرّف المتجر غير موجود!');
             }
         };
-
         window.generateAIPromo = () => {
             if (!isProStore) return window.openProModal();
             const name = document.getElementById('prodName').value.trim() || 'هاد المنتج الرائع';
