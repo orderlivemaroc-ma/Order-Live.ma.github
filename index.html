@@ -67,8 +67,7 @@
             </div>
             <div class="flex gap-2">
                 <button onclick="window.openProModal()" id="upgradeBtn" class="bg-amber-400 text-gray-900 text-xs font-extrabold px-3 py-2 rounded-lg hover:bg-amber-300">الترقية إلى Pro 👑 (99 DH)</button>
-                <button onclick="()" class="bg-gray-700 text-gray-300 text-xs px-2.5 py-2 rounded-lg" title="تفعيل كود Pro / الإدارة">🔑</button>
-            </div>
+<button onclick="document.getElementById('adminLoginBox').classList.remove('hidden');document.getElementById('adminStoresBox').classList.add('hidden');document.getElementById('adminModal').classList.replace('hidden','flex')" class="bg-gray-700 text-gray-300 text-xs px-2.5 py-2 rounded-lg" title="لوحة المدير العام">🔑</button>            </div>
         </div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex flex-wrap justify-between items-center gap-3">
@@ -205,6 +204,18 @@
                 <h4 class="font-bold text-white mb-2">الدعم الفني والشكايات (Support) 🛠️</h4>
                 <p class="text-amber-400 font-mono text-xs mb-2" dir="ltr">📧 orderlive.maroc@gmail.com</p>
                 <p class="text-gray-400 mb-3">لأي استفسار، شكاية، أو تفعيل باقة Pro تواصل معنا مباشرة:</p>
+               <div id="adminModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl relative max-h-[85vh] overflow-y-auto">
+            <button onclick="document.getElementById('adminModal').classList.replace('flex','hidden')" class="absolute top-4 left-4 text-gray-400 text-xl font-bold">✕</button>
+            <h3 class="text-xl font-extrabold mb-3">لوحة المدير العام (Super Admin) 👑</h3>
+            <div id="adminLoginBox" class="space-y-3">
+                <p class="text-xs text-gray-500">أدخل الرمز السري للإدارة للوصول إلى قائمة التجار:</p>
+                <input type="password" id="adminPassInput" placeholder="الرمز السري (PRO2026)" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                <button onclick="window.verifyAdminPass()" class="w-full bg-gray-900 text-white font-bold py-2.5 rounded-xl text-sm">دخول الإدارة 🔓</button>
+            </div>
+            <div id="adminStoresBox" class="hidden space-y-2 mt-2"></div>
+        </div>
+    </div>
                 <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
         import { getDatabase, ref, push, onValue, get, set, remove, update } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
