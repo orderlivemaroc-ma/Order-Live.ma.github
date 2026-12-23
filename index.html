@@ -894,6 +894,43 @@ setInterval(() => {
             alert('تمت الموافقة على متجر (' + storeId + ') وتفعيله!');
             window.verifyAdminPass();
         };
+           window.addProduct = async (e) => {
+            e.preventDefault();
+            if (!isProStore && products.length >= 3) {
+                alert('لقد وصلت للحد الأقصى في الباقة المجانية (3 منتجات). قم بالترقية إلى باقة Pro!');
+                return window.openProModal();
+            }
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerText = 'جاري النشر... ⏳';
+            try {
+                const maxImgs = isProStore ? 3 : 1;
+                const files = Array.from(document.getElementById('prodFiles').files).slice(0, maxImgs);
+                let imgs = aiGeneratedGallery.length ? [...aiGeneratedGallery] : [];
+                if (!imgs.length) {
+                    for (const f of files) imgs.push(await compressImage(f));
+                }
+                aiGeneratedGallery = [];
+
+                await push(ref(db, 'stores/' + loggedInMerchant + '/products'), {
+                    code: document.getElementById('prodCode').value,
+                    name: document.getElementById('prodName').value,
+                    price: Number(document.getElementById('prodPrice').value),
+                    stock: Number(document.getElementById('prodStock').value) || 10,
+                    desc: document.getElementById('prodDesc').value.trim(),
+                    images: imgs,
+                    img: imgs[0] || '',
+                    pinned: false,
+                    merchantPhone: document.getElementById('merchantPhone').value
+                });
+                e.target.reset();
+                alert('تم نشر المنتج مع معرض الصور الكامل في صفحة الهبوط! ✅');
+            } catch (err) {
+                alert('حدث خطأ أثناء رفع الصور.');
+            }
+            btn.disabled = false;
+            btn.innerText = 'نشر المنتج ☁️';
+        };  
                 </script>
  
 </script>
