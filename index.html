@@ -113,7 +113,17 @@
                 <button onclick="window.logoutMerchant()" class="bg-gray-200 text-gray-800 text-xs font-bold px-3 py-2 rounded-lg">خروج 🚪</button>
             </div>
         </div>
-
+<!-- إعدادات تتبع الإعلانات (Facebook & TikTok Pixel - Pro) -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 mb-6 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex-1 min-w-[200px]">
+                <p class="text-xs font-extrabold text-blue-900 mb-1">📊 تتبع الإعلانات الممولة (Facebook / TikTok Pixel — Pro 👑)</p>
+                <div class="flex gap-2">
+                    <input type="text" id="fbPixelInput" placeholder="Facebook Pixel ID" class="w-1/2 border rounded-lg px-2.5 py-1.5 text-xs bg-white" dir="ltr">
+                    <input type="text" id="ttPixelInput" placeholder="TikTok Pixel ID" class="w-1/2 border rounded-lg px-2.5 py-1.5 text-xs bg-white" dir="ltr">
+                </div>
+            </div>
+            <button onclick="window.saveStorePixels()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">حفظ أكواد Pixel 💾</button>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div class="bg-white p-5 rounded-2xl shadow-sm border">
                 <h2 class="text-lg font-extrabold mb-4 border-b pb-2">إضافة منتج جديد ➕</h2>
@@ -961,7 +971,17 @@ setInterval(() => {
 
             document.getElementById('orderModal').classList.replace('hidden', 'flex');
         };
-  
+  <!-- إعدادات تتبع الإعلانات (Facebook & TikTok Pixel - Pro) -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 mb-6 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex-1 min-w-[200px]">
+                <p class="text-xs font-extrabold text-blue-900 mb-1">📊 تتبع الإعلانات الممولة (Facebook / TikTok Pixel — Pro 👑)</p>
+                <div class="flex gap-2">
+                    <input type="text" id="fbPixelInput" placeholder="Facebook Pixel ID" class="w-1/2 border rounded-lg px-2.5 py-1.5 text-xs bg-white" dir="ltr">
+                    <input type="text" id="ttPixelInput" placeholder="TikTok Pixel ID" class="w-1/2 border rounded-lg px-2.5 py-1.5 text-xs bg-white" dir="ltr">
+                </div>
+            </div>
+            <button onclick="window.saveStorePixels()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg">حفظ أكواد Pixel 💾</button>
+        </div>
 </script>
 </body>
 </html>
