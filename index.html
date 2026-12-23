@@ -971,7 +971,19 @@ setInterval(() => {
 
             document.getElementById('orderModal').classList.replace('hidden', 'flex');
         };
- 
+  };
+
+        window.saveStorePixels = async () => {
+            if (!isProStore) return window.openProModal();
+            const fbPx = document.getElementById('fbPixelInput').value.trim();
+            const ttPx = document.getElementById('ttPixelInput').value.trim();
+            await update(ref(db, 'stores/' + loggedInMerchant + '/info'), { fbPixel: fbPx, ttPixel: ttPx });
+            alert('تم حفظ وتشغيل أكواد Facebook & TikTok Pixel بنجاح! 📊✅');
+        };
+
+        onValue(ref(db, 'stores/' + activeStoreId + '/info'), (snap) => {
+            if (!snap.exists()) return;
+            const info = snap.val();
             if (document.getElementById('fbPixelInput') && info.fbPixel) document.getElementById('fbPixelInput').value = info.fbPixel;
             if (document.getElementById('ttPixelInput') && info.ttPixel) document.getElementById('ttPixelInput').value = info.ttPixel;
 
@@ -995,7 +1007,6 @@ setInterval(() => {
             a.download = 'Livraison_' + loggedInMerchant + '.csv';
             a.click();
         };
-        </div>
-</script>
+    </script>
 </body>
 </html>
