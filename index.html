@@ -32,19 +32,35 @@
             <p class="text-gray-400 text-sm col-span-full text-center py-8">جاري تحميل المنتجات...</p>
         </div>
     </main>
-
-    <section id="authView" class="max-w-md mx-auto px-4 py-10 hidden flex-1 w-full">
+ 
+ <section id="authView" class="max-w-md mx-auto px-4 py-8 hidden flex-1 w-full">
         <div class="bg-white p-6 rounded-2xl shadow-md border">
-            <h2 class="text-xl font-extrabold text-center mb-2">فضاء التجار 🏪</h2>
-            <p class="text-xs text-gray-500 text-center mb-5">أدخل معرف متجرك وكلمة المرور للدخول أو لإنشاء متجر جديد فوراً</p>
-            <form onsubmit="window.handleMerchantAuth(event)" class="space-y-3">
+            <h2 class="text-xl font-extrabold text-center mb-1">فتح حساب تاجر جديد 🏪</h2>
+            <p class="text-xs text-gray-500 text-center mb-4">سجّل بياناتك الرسمية لإنشاء متجرك الخاص والبدء في البيع المباشر</p>
+            <form onsubmit="window.handleMerchantAuth(event)" class="space-y-2.5">
                 <div>
-                    <label class="block text-xs font-bold mb-1">معرّف المتجر بالإنجليزية (بدون مسافات، مثال: ahmedshop)</label>
-                    <input type="text" id="authStoreId" required pattern="[a-zA-Z0-9_]+" placeholder="ahmedshop" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                    <label class="block text-xs font-bold mb-1">الاسم الكامل واللقب (للمسؤولية القانونية)</label>
+                    <input type="text" id="authFullName" required placeholder="مثال: أحمد العلمي" class="w-full border rounded-lg px-3 py-2 text-sm">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold mb-1">اسم المتجر (يظهر للزبائن)</label>
-                    <input type="text" id="authStoreName" required placeholder="متجر الأناقة" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">البريد الإلكتروني (Gmail)</label>
+                        <input type="email" id="authEmail" required placeholder="name@gmail.com" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رقم الهاتف (واتساب)</label>
+                        <input type="tel" id="authPhone" required placeholder="06XXXXXXXX" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">معرّف المتجر (بالإنجليزية)</label>
+                        <input type="text" id="authStoreId" required pattern="[a-zA-Z0-9_]+" placeholder="ahmedshop" class="w-full border rounded-lg px-3 py-2 text-sm" dir="ltr">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اسم المتجر للزبائن</label>
+                        <input type="text" id="authStoreName" required placeholder="متجر الأناقة" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-bold mb-1">كلمة المرور</label>
@@ -52,13 +68,13 @@
                 </div>
                 <label class="flex items-start gap-2 text-xs text-gray-600 cursor-pointer pt-1">
                     <input type="checkbox" required class="mt-1 accent-rose-600">
-                    <span>أوافق على <strong>السياسة القانونية للمنصة</strong>، وأتعهد بعدم بيع أي سلع محظورة أو إرسال طلبات وهمية.</span>
+                    <span>أقر بصحة بياناتي الشخصية وأوافق على <strong>السياسة القانونية للمنصة</strong>.</span>
                 </label>
-                <button type="submit" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl">دخول / إنشاء المتجر 🚀</button>
+                <button type="submit" class="w-full bg-rose-600 text-white font-bold py-2.5 rounded-xl">دخول / تسجيل المتجر 🚀</button>
             </form>
         </div>
     </section>
-
+         
    <section id="merchantView" class="max-w-5xl mx-auto px-4 py-6 hidden flex-1 w-full">
         <div class="bg-gradient-to-l from-gray-900 to-gray-800 text-white rounded-xl p-4 mb-4 flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center gap-2">
@@ -752,6 +768,132 @@ setInterval(() => {
                 }
             });
         }, 1000);     
+              let aiGeneratedGallery = [];
+
+        window.createAdPoster = () => {
+            if (!isProStore) return window.openProModal();
+            const fileInput = document.getElementById('prodFiles');
+            if (!fileInput.files || !fileInput.files[0]) return alert('اختر صورة المنتج أولاً ليقوم الذكاء الاصطناعي بتوليد 3 صور وزوايا احترافية!');
+            const name = document.getElementById('prodName').value.trim() || 'منتج حصري';
+            const price = document.getElementById('prodPrice').value.trim() || '199';
+            const code = document.getElementById('prodCode').value.trim() || '#1';
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    aiGeneratedGallery = [];
+                    const c1 = document.createElement('canvas'); c1.width = 700; c1.height = 700;
+                    const x1 = c1.getContext('2d'); x1.filter = 'contrast(1.08) saturate(1.15)';
+                    x1.drawImage(img, 0, 0, 700, 700);
+                    x1.filter = 'none'; x1.fillStyle = '#e11d48'; x1.fillRect(20, 20, 140, 55);
+                    x1.fillStyle = '#fff'; x1.font = 'bold 28px Cairo, sans-serif'; x1.textAlign = 'center';
+                    x1.fillText(code, 90, 57);
+                    aiGeneratedGallery.push(c1.toDataURL('image/jpeg', 0.8));
+
+                    const c2 = document.createElement('canvas'); c2.width = 700; c2.height = 700;
+                    const x2 = c2.getContext('2d'); x2.filter = 'contrast(1.12)';
+                    x2.drawImage(img, img.width * 0.15, img.height * 0.15, img.width * 0.7, img.height * 0.7, 0, 0, 700, 700);
+                    x2.filter = 'none'; x2.fillStyle = 'rgba(17,24,39,0.8)'; x2.fillRect(0, 630, 700, 70);
+                    x2.fillStyle = '#fbbf24'; x2.font = 'bold 26px Cairo, sans-serif'; x2.textAlign = 'center';
+                    x2.fillText('🔍 جودة عالية وتفاصيل دقيقة مضمونة', 350, 673);
+                    aiGeneratedGallery.push(c2.toDataURL('image/jpeg', 0.8));
+
+                    const c3 = document.createElement('canvas'); c3.width = 700; c3.height = 700;
+                    const x3 = c3.getContext('2d'); x3.drawImage(img, 0, 0, 700, 700);
+                    x3.fillStyle = '#e11d48'; x3.fillRect(0, 0, 700, 80);
+                    x3.fillStyle = '#fff'; x3.font = 'bold 32px Cairo, sans-serif'; x3.textAlign = 'center';
+                    x3.fillText('🔥 عرض البث المباشر الحصري 🔥', 350, 52);
+                    x3.fillStyle = 'rgba(17,24,39,0.9)'; x3.fillRect(0, 530, 700, 170);
+                    x3.fillStyle = '#fff'; x3.font = 'bold 36px Cairo, sans-serif'; x3.fillText(name, 350, 590);
+                    x3.fillStyle = '#fbbf24'; x3.font = 'bold 42px Cairo, sans-serif';
+                    x3.fillText(price + ' DH فقط! 🚚 الدفع عند الاستلام', 350, 655);
+                    const posterData = c3.toDataURL('image/jpeg', 0.85);
+                    aiGeneratedGallery.push(posterData);
+
+                    const a = document.createElement('a'); a.href = posterData; a.download = 'Poster_' + name + '.jpg'; a.click();
+                    alert('✨ تم توليد 3 صور وزوايا احترافية للمنتج وإضافتها تلقائياً لصفحة الهبوط، كما تم تحميل البوستر الإعلاني!');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        };
+
+        window.handleMerchantAuth = async (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('authFullName').value.trim();
+            const email = document.getElementById('authEmail').value.trim();
+            const phone = document.getElementById('authPhone').value.trim();
+            const id = document.getElementById('authStoreId').value.trim().toLowerCase();
+            const name = document.getElementById('authStoreName').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            const infoRef = ref(db, 'stores/' + id + '/info');
+            const snap = await get(infoRef);
+
+            if (snap.exists()) {
+                if (snap.val().password !== pass) return alert('كلمة المرور غير صحيحة لهذا المتجر!');
+                if (snap.val().status === 'suspended') return alert('تم تعليق هذا الحساب من طرف الإدارة لمخالفة الشروط.');
+            } else {
+                const modeSnap = await get(ref(db, 'settings/approvalMode'));
+                const isManual = modeSnap.exists() && modeSnap.val() === 'manual';
+                await set(infoRef, {
+                    fullName: fullName, email: email, phone: phone,
+                    storeName: name, password: pass, plan: 'free',
+                    status: isManual ? 'pending' : 'active'
+                });
+                if (isManual) return alert('تم تسجيل طلبك بنجاح! حسابك قيد المراجعة من طرف الإدارة وسيتم تفعيله قريباً.');
+            }
+            if (snap.exists() && snap.val().status === 'pending') return alert('حسابك ما زال قيد المراجعة من طرف الإدارة.');
+
+            localStorage.setItem('orderlive_store_id', id);
+            loggedInMerchant = id; activeStoreId = id;
+            loadStoreData(id); showMerchantDashboard();
+        };
+
+        window.verifyAdminPass = async () => {
+            const code = document.getElementById('adminPassInput').value;
+            if (code !== MASTER_ADMIN_CODE) return alert('الرمز السري غير صحيح!');
+            document.getElementById('adminLoginBox').classList.add('hidden');
+            const box = document.getElementById('adminStoresBox');
+            box.classList.remove('hidden');
+
+            const modeSnap = await get(ref(db, 'settings/approvalMode'));
+            const isManual = modeSnap.exists() && modeSnap.val() === 'manual';
+
+            const allSnap = await get(ref(db, 'stores'));
+            if (!allSnap.exists()) { box.innerHTML = '<p class="text-xs text-red-500">لا توجد متاجر مسجلة بعد.</p>'; return; }
+            const stores = allSnap.val();
+
+            let headerHtml = '<div class="p-2.5 mb-3 rounded-lg bg-amber-50 border border-amber-200 flex justify-between items-center text-xs">' +
+                '<span>نظام الموافقة: <strong>' + (isManual ? 'يدوي (بإذن المدير) 🔒' : 'تلقائي (فوري) ⚡') + '</strong></span>' +
+                '<button onclick="window.toggleApprovalMode(\'' + (isManual ? 'auto' : 'manual') + '\')" class="bg-gray-900 text-white px-2.5 py-1 rounded font-bold">تغيير إلى ' + (isManual ? 'تلقائي' : 'يدوي') + '</button></div>';
+
+            box.innerHTML = headerHtml + Object.keys(stores).map(k => {
+                const info = stores[k].info || {};
+                const isPro = info.plan === 'pro';
+                const isPending = info.status === 'pending';
+                return '<div class="p-2.5 border rounded-lg bg-gray-50 text-xs space-y-1.5">' +
+                    '<div class="flex justify-between items-center"><p class="font-bold">' + (info.storeName || k) + ' <span class="text-gray-400">(' + k + ')</span></p>' +
+                    '<span class="' + (isPro ? 'text-amber-600 font-bold' : 'text-gray-500') + '">' + (isPro ? 'Pro 👑' : 'مجاني') + (isPending ? ' | ⏳ معلق' : '') + '</span></div>' +
+                    '<p class="text-[11px] text-gray-600">👤 ' + (info.fullName || '-') + ' | 📧 ' + (info.email || '-') + ' | 📱 ' + (info.phone || '-') + '</p>' +
+                    '<div class="flex gap-1.5 pt-1">' +
+                    (isPending ? '<button onclick="window.adminApproveStore(\'' + k + '\')" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">موافقة وتفعيل ✓</button>' : '') +
+                    '<button onclick="window.adminSetPlan(\'' + k + '\', \'' + (isPro ? 'free' : 'pro') + '\')" class="px-2 py-1 rounded font-bold ' + (isPro ? 'bg-gray-200 text-gray-700' : 'bg-amber-400 text-gray-900') + '">' + (isPro ? 'إلغاء Pro' : 'تفعيل Pro 👑') + '</button>' +
+                    '<button onclick="window.adminBanStore(\'' + k + '\')" class="px-2 py-1 rounded bg-red-100 text-red-700 font-bold">حظر 🚫</button>' +
+                    '</div></div>';
+            }).join('');
+        };
+
+        window.toggleApprovalMode = async (mode) => {
+            await set(ref(db, 'settings/approvalMode'), mode);
+            window.verifyAdminPass();
+        };
+
+        window.adminApproveStore = async (storeId) => {
+            await update(ref(db, 'stores/' + storeId + '/info'), { status: 'active' });
+            alert('تمت الموافقة على متجر (' + storeId + ') وتفعيله!');
+            window.verifyAdminPass();
+        };
                 </script>
  
 </script>
