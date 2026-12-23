@@ -587,9 +587,28 @@
             document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
             document.getElementById('langBtn').innerText = currentLang === 'ar' ? 'FR' : 'عربي';
         };
-    </script>
-</body>
-</html>
+  window.openOrderModal = (id) => {
+            selectedProduct = products.find(p => p.id === id);
+            document.getElementById('modalProdCode').innerText = selectedProduct.code;
+            document.getElementById('modalProdName').innerText = selectedProduct.name;
+            document.getElementById('modalProdPrice').innerText = selectedProduct.price + ' DH';
+            
+            const imgs = (selectedProduct.images && selectedProduct.images.length) ? selectedProduct.images : [selectedProduct.img || 'https://unsplash.com'];
+            document.getElementById('landingMainImg').src = imgs[0];
+            document.getElementById('landingThumbs').innerHTML = imgs.length > 1 ? imgs.map(u => 
+                '<img src="' + u + '" onclick="document.getElementById(\'landingMainImg\').src=\'' + u + '\'" class="w-12 h-12 object-cover rounded-lg border-2 cursor-pointer hover:border-rose-600">'
+            ).join('') : '';
+
+            const descEl = document.getElementById('landingProdDesc');
+            if (selectedProduct.desc) {
+                descEl.innerText = selectedProduct.desc;
+                descEl.classList.remove('hidden');
+            } else {
+                descEl.classList.add('hidden');
+            }
+
+            document.getElementById('orderModal').classList.replace('hidden', 'flex');
+        };
 setInterval(() => {
             if (document.getElementById('statOrders')) document.getElementById('statOrders').innerText = orders.length;
             if (document.getElementById('statProducts')) document.getElementById('statProducts').innerText = products.length;
