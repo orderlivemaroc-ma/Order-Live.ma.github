@@ -170,31 +170,38 @@
         </div>
     </div>
 
-    <div id="orderModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-            <button onclick="window.closeModal()" class="absolute top-4 left-4 text-gray-400 text-xl font-bold">✕</button>
-            <div class="mb-4">
-                <span class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-1 rounded" id="modalProdCode">#1</span>
-                <h3 class="text-xl font-extrabold mt-1" id="modalProdName">اسم المنتج</h3>
-                <p class="text-rose-600 font-bold text-lg" id="modalProdPrice">199 DH</p>
-            </div>
-            <form onsubmit="window.submitOrder(event)" class="space-y-3">
-                <input type="text" id="custName" required placeholder="الاسم الكامل" class="w-full border rounded-lg px-3 py-2">
-                <input type="tel" id="custPhone" required placeholder="رقم الهاتف (06XXXXXXXX)" class="w-full border rounded-lg px-3 py-2" dir="ltr">
-                <select id="custCity" required class="w-full border rounded-lg px-3 py-2 bg-white">
-                    <option value="الدار البيضاء">الدار البيضاء (Casablanca)</option>
-                    <option value="الرباط">الرباط (Rabat)</option>
-                    <option value="مكناس">مكناس (Meknès)</option>
-                    <option value="فاس">فاس (Fès)</option>
-                    <option value="طنجة">طنجة (Tanger)</option>
-                    <option value="مراكش">مراكش (Marrakech)</option>
-                    <option value="أكادير">أكادير (Agadir)</option>
-                </select>
-                <input type="text" id="custNote" placeholder="المقاس أو اللون (اختياري)" class="w-full border rounded-lg px-3 py-2">
-                <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl">تأكيد الطلب عبر واتساب ✅</button>
-            </form>
-        </div>
-    </div>
+   window.openOrderModal = (id) => {
+            selectedProduct = products.find(p => p.id === id);
+            document.getElementById('modalProdCode').innerText = selectedProduct.code;
+            document.getElementById('modalProdName').innerText = selectedProduct.name;
+            document.getElementById('modalProdPrice').innerText = selectedProduct.price + ' DH';
+            
+            const imgs = (selectedProduct.images && selectedProduct.images.length) ? selectedProduct.images : new Array(selectedProduct.img || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500');
+            document.getElementById('landingMainImg').src = imgs.at(0);
+            document.getElementById('landingThumbs').innerHTML = imgs.length > 1 ? imgs.map(u => 
+                '<img src="' + u + '" onclick="document.getElementById(\'landingMainImg\').src=\'' + u + '\'" class="w-12 h-12 object-cover rounded-lg border-2 cursor-pointer hover:border-rose-600">'
+            ).join('') : '';
+
+            const descEl = document.getElementById('landingProdDesc');
+            if (selectedProduct.desc) {
+                descEl.innerText = selectedProduct.desc;
+                descEl.classList.remove('hidden');
+            } else {
+                descEl.classList.add('hidden');
+            }
+
+            document.getElementById('orderModal').classList.replace('hidden', 'flex');
+        };
+
+        setInterval(() => {
+            document.querySelectorAll('[id^="mainImg_"]').forEach(img => {
+                if (!img.dataset.clickReady) {
+                    img.dataset.clickReady = '1';
+                    img.style.cursor = 'pointer';
+                    img.onclick = () => window.openOrderModal(img.id.replace('mainImg_', ''));
+                }
+            });
+        }, 1000);
 
     <section class="max-w-5xl mx-auto px-4 py-8 mt-6 border-t border-gray-200 w-full">
         <h3 class="text-lg font-extrabold text-center text-gray-800 mb-6">تجارب وآراء التجار المغاربة في OrderLive ⭐</h3>
